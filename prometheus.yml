@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+  
+  # Placeholder for our Go services (Master / Worker) metrics
+  # - job_name: 'omniparser-master'
+  #   static_configs:
+  #     - targets: ['host.docker.internal:2112'] 
+  # - job_name: 'omniparser-worker'
+  #   static_configs:
+  #     - targets: ['host.docker.internal:2113']

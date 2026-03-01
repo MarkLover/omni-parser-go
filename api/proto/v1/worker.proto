@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package v1;
+
+option go_package = "github.com/omniparser/api/proto/v1";
+
+// The WorkerService is exposed by the worker node
+// and consumed by the master node to control the worker.
+service WorkerService {
+  // Starts scraping a specific trading pair
+  rpc StartScraping(StartScrapingRequest) returns (StartScrapingResponse);
+  
+  // Stops scraping a specific trading pair
+  rpc StopScraping(StopScrapingRequest) returns (StopScrapingResponse);
+  
+  // Gets the current health and status of the worker
+  rpc GetStatus(GetStatusRequest) returns (GetStatusResponse);
+}
+
+// Control Plane Messages
+
+message StartScrapingRequest {
+  string symbol = 1;   // e.g. "BTCUSDT"
+  string provider = 2; // e.g. "binance"
+}
+
+message StartScrapingResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message StopScrapingRequest {
+  string symbol = 1;
+  string provider = 2;
+}
+
+message StopScrapingResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetStatusRequest {}
+
+message GetStatusResponse {
+  bool healthy = 1;
+  repeated string active_symbols = 2;
+  int64 uptime_seconds = 3;
+}
+
+// Data Plane Messages (Kafka Payload)
+// We define MarketData here so we can also serialize it via Protobuf to Kafka 
+// if desired, ensuring highly efficient processing downstream.
+
+message MarketData {
+  string symbol = 1;     // e.g. "BTCUSDT"
+  string provider = 2;   // e.g. "binance"
+  int64 timestamp = 3;   // Exchange timestamp in milliseconds
+  
+  // Notice: We use string for all price/quantity fields to maintain exact precision,
+  // preventing floating-point rounding errors typical in financial data.
+  string last_price = 4;
+  string best_bid_price = 5;
+  string best_bid_qty = 6;
+  string best_ask_price = 7;
+  string best_ask_qty = 8;
+}
